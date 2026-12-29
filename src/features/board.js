@@ -362,8 +362,9 @@ async function saveItemMaterials(itemId){
       requestedBy:state.accessLevel==="admin"?"Admin":"Officer",
       materials
     });
-    if(message) message.textContent="Materials saved successfully.";
     await loadItemMaterialsPanel(itemId);
+    const refreshedMessage=$("itemMaterialsMessage");
+    if(refreshedMessage) refreshedMessage.textContent="Materials saved successfully.";
   }catch(err){
     if(message) message.textContent="Save failed: "+(err.message||err);
     else alert(err.message||err);
