@@ -224,11 +224,152 @@ async function openItemDetails(itemId, options={}){
       <td>${escapeHtml(log.Remarks||"—")}${log.CorrectionNote?`<div class="small">Correction: ${escapeHtml(log.CorrectionNote)}</div>`:""}</td>
       <td>${state.admin?`<button class="primary smallBtn" data-edit-log="${escapeAttr(log.LogID)}">Edit</button>`:""}</td>
     </tr>`).join("")}</tbody></table></div>` : `<div class="hint">No production movement logs yet.</div>`;
-  $("itemDetailBody").innerHTML = `${moveActionHtml}<div class="grid2"><div class="panel"><h3>Item Details</h3>${detail("SO#", item.SONumber)}${detail("Client", p.ClientName)}${detail("Item", item.ItemDescription)}${detail("Quantity", `${item.Quantity || ""} ${item.Unit || ""}`)}${detail("Current Process", item.ItemStatus)}${detail("Team", teamName(item.AssignedTeamID))}${detail("Personnel Assigned", item.AssignedPersonnel)}${detail("Delivery Status", item.DeliveryStatus)}${detail("Due Date", niceDate(item.ItemDueDate))}</div><div class="panel"><h3>Production Logs</h3>${logsHtml}</div></div>`;
+  const materialsPanelHtml = `
+    <div class="panel" id="itemMaterialsPanel">
+      <div class="line" style="justify-content:space-between;align-items:center">
+        <h3>Materials</h3>
+        <span class="pill info" id="itemMaterialsStatus">
+          ${escapeHtml(item.MaterialsStatus || "Not Requested")}
+        </span>
+      </div>
+      <div id="itemMaterialsContent" class="hint">
+        Loading material requirements...
+      </div>
+    </div>`;
+
+  $("itemDetailBody").innerHTML = `
+    ${moveActionHtml}
+    <div class="grid2">
+      <div class="panel">
+        <h3>Item Details</h3>
+        ${detail("SO#", item.SONumber)}
+        ${detail("Client", p.ClientName)}
+        ${detail("Item", item.ItemDescription)}
+        ${detail("Quantity", `${item.Quantity || ""} ${item.Unit || ""}`)}
+        ${detail("Current Process", item.ItemStatus)}
+        ${detail("Team", teamName(item.AssignedTeamID))}
+        ${detail("Personnel Assigned", item.AssignedPersonnel)}
+        ${detail("Delivery Status", item.DeliveryStatus)}
+        ${detail("Due Date", niceDate(item.ItemDueDate))}
+      </div>
+      <div class="panel">
+        <h3>Production Logs</h3>
+        ${logsHtml}
+      </div>
+    </div>
+    ${materialsPanelHtml}
+  `;
   const moveBtn = $("btnMoveItemFromDetails");
   if(moveBtn) moveBtn.onclick = ()=>openMoveToSelectorModal(item.ItemID);
   document.querySelectorAll("[data-edit-log]").forEach(btn=>btn.onclick=()=>openEditLogModal(btn.dataset.editLog));
   openModal("itemDetailModal");
+  loadItemMaterialsPanel(item.ItemID);
+}
+
+
+async function loadItemMaterialsPanel(itemId){
+  const host=$("itemMaterialsContent");
+  if(!host) return;
+  host.innerHTML='<div class="hint">Loading material requirements...</div>';
+  try{
+    const result=await api("getItemMaterials",{itemId});
+    const item=state.items.find(x=>String(x.ItemID)===String(itemId));
+    if(item && result.materialsStatus) item.MaterialsStatus=result.materialsStatus;
+    const status=$("itemMaterialsStatus");
+    if(status) status.textContent=result.materialsStatus || "Not Requested";
+    renderItemMaterialsRows(Array.isArray(result.materials)?result.materials:[], itemId);
+  }catch(err){
+    host.innerHTML=`<div class="hint">Unable to load materials: ${escapeHtml(err.message||err)}</div><button class="secondary smallBtn" onclick="loadItemMaterialsPanel('${escapeAttr(itemId)}')">Retry</button>`;
+  }
+}
+
+function itemMaterialRowHTML(material={}, index=0){
+  const editable=canOfficer();
+  const status=String(material.Status||"Requested");
+  return `<div class="panel itemMaterialRow" data-material-id="${escapeAttr(material.MaterialID||"")}" style="margin:10px 0;padding:12px">
+    <div class="line" style="justify-content:space-between;align-items:center">
+      <b>Material ${index+1}</b>
+      ${material.MaterialID?`<span class="small">${escapeHtml(material.MaterialID)}</span>`:"<span class=\"small\">New material</span>"}
+    </div>
+    <div class="twoCol">
+      <div><label>Material Name <span class="required">*</span></label><input data-material-field="MaterialName" value="${escapeAttr(material.MaterialName||"")}" ${editable?"":"disabled"} placeholder="e.g. 18mm marine plywood" /></div>
+      <div><label>Specification</label><input data-material-field="Specification" value="${escapeAttr(material.Specification||"")}" ${editable?"":"disabled"} placeholder="Grade, size, color, brand..." /></div>
+      <div><label>Quantity Required</label><input data-material-field="QuantityRequired" type="number" min="0" step="any" value="${escapeAttr(material.QuantityRequired??"")}" ${editable?"":"disabled"} /></div>
+      <div><label>Unit</label><input data-material-field="Unit" value="${escapeAttr(material.Unit||"")}" ${editable?"":"disabled"} placeholder="pcs, sheets, meters..." /></div>
+      <div><label>Requirement</label><select data-material-field="Status" ${editable?"":"disabled"}>
+        <option value="Requested" ${status==="Requested"?"selected":""}>Required — request / procure</option>
+        <option value="Not Required" ${status==="Not Required"?"selected":""}>Not Required</option>
+      </select></div>
+      <div><label>Quantity Received</label><input value="${escapeAttr(material.QuantityReceived??0)}" disabled /></div>
+    </div>
+    <div><label>Remarks</label><textarea data-material-field="Remarks" ${editable?"":"disabled"} placeholder="Optional notes">${escapeHtml(material.Remarks||"")}</textarea></div>
+  </div>`;
+}
+
+function renderItemMaterialsRows(materials, itemId){
+  const host=$("itemMaterialsContent");
+  if(!host) return;
+  const canEdit=canOfficer();
+  const rows=materials.map((m,i)=>itemMaterialRowHTML(m,i)).join("");
+  host.innerHTML=`
+    <div class="small">Material requirements are recorded against this item. Received quantities are read-only here and remain tracked separately.</div>
+    <div id="itemMaterialsRows">${rows || (canEdit?'<div class="hint">No material requirements have been added.</div>':'<div class="hint">No material requirements recorded.</div>')}</div>
+    ${canEdit?`<div class="line" style="gap:8px;flex-wrap:wrap">
+      <button class="secondary" type="button" onclick="addItemMaterialRow()">+ Add Material</button>
+      <button class="primary" type="button" id="btnSaveItemMaterials" onclick="saveItemMaterials('${escapeAttr(itemId)}')">Save Materials</button>
+    </div>`:'<div class="hint">Officer/Admin access is required to edit material requirements.</div>'}
+    <div id="itemMaterialsMessage" class="small" style="margin-top:8px"></div>`;
+}
+
+function addItemMaterialRow(){
+  if(!canOfficer()) return alert("Officer or Admin access is required to edit materials.");
+  const host=$("itemMaterialsRows");
+  if(!host) return;
+  const count=host.querySelectorAll(".itemMaterialRow").length;
+  const empty=host.querySelector(".hint");
+  if(empty) empty.remove();
+  host.insertAdjacentHTML("beforeend",itemMaterialRowHTML({Status:"Requested"},count));
+}
+
+async function saveItemMaterials(itemId){
+  if(!canOfficer()) return alert("Officer or Admin access is required to save materials.");
+  const host=$("itemMaterialsRows");
+  if(!host) return;
+  const rows=Array.from(host.querySelectorAll(".itemMaterialRow"));
+  const materials=rows.map(row=>{
+    const value=field=>row.querySelector(`[data-material-field="${field}"]`)?.value.trim()||"";
+    return {
+      MaterialID:row.dataset.materialId||"",
+      MaterialName:value("MaterialName"),
+      Specification:value("Specification"),
+      QuantityRequired:value("QuantityRequired"),
+      Unit:value("Unit"),
+      Status:value("Status")||"Requested",
+      Remarks:value("Remarks")
+    };
+  }).filter(m=>m.MaterialName);
+  const blankRows=rows.filter(row=>!row.querySelector('[data-material-field="MaterialName"]')?.value.trim());
+  if(blankRows.length) return alert("Enter a Material Name or remove the empty material row before saving.");
+  if(!materials.length) return alert("Add at least one material requirement. Existing material records are not deleted by saving an empty list.");
+  const button=$("btnSaveItemMaterials");
+  const message=$("itemMaterialsMessage");
+  if(button){button.disabled=true;button.textContent="Saving...";}
+  if(message) message.textContent="";
+  try{
+    await api("saveItemMaterials",{
+      pin:accessPin(),
+      itemId,
+      requestedBy:state.accessLevel==="admin"?"Admin":"Officer",
+      materials
+    });
+    await loadItemMaterialsPanel(itemId);
+    const refreshedMessage=$("itemMaterialsMessage");
+    if(refreshedMessage) refreshedMessage.textContent="Materials saved successfully.";
+  }catch(err){
+    if(message) message.textContent="Save failed: "+(err.message||err);
+    else alert(err.message||err);
+    if(button){button.disabled=false;button.textContent="Save Materials";}
+  }
 }
 
 function openEditLogModal(logId){
