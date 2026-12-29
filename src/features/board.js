@@ -224,11 +224,46 @@ async function openItemDetails(itemId, options={}){
       <td>${escapeHtml(log.Remarks||"—")}${log.CorrectionNote?`<div class="small">Correction: ${escapeHtml(log.CorrectionNote)}</div>`:""}</td>
       <td>${state.admin?`<button class="primary smallBtn" data-edit-log="${escapeAttr(log.LogID)}">Edit</button>`:""}</td>
     </tr>`).join("")}</tbody></table></div>` : `<div class="hint">No production movement logs yet.</div>`;
-  $("itemDetailBody").innerHTML = `${moveActionHtml}<div class="grid2"><div class="panel"><h3>Item Details</h3>${detail("SO#", item.SONumber)}${detail("Client", p.ClientName)}${detail("Item", item.ItemDescription)}${detail("Quantity", `${item.Quantity || ""} ${item.Unit || ""}`)}${detail("Current Process", item.ItemStatus)}${detail("Team", teamName(item.AssignedTeamID))}${detail("Personnel Assigned", item.AssignedPersonnel)}${detail("Delivery Status", item.DeliveryStatus)}${detail("Due Date", niceDate(item.ItemDueDate))}</div><div class="panel"><h3>Production Logs</h3>${logsHtml}</div></div>`;
+  const materialsPanelHtml = `
+    <div class="panel" id="itemMaterialsPanel">
+      <div class="line" style="justify-content:space-between;align-items:center">
+        <h3>Materials</h3>
+        <span class="pill info" id="itemMaterialsStatus">
+          ${escapeHtml(item.MaterialsStatus || "Not Requested")}
+        </span>
+      </div>
+      <div id="itemMaterialsContent" class="hint">
+        Loading material requirements...
+      </div>
+    </div>`;
+
+  $("itemDetailBody").innerHTML = `
+    ${moveActionHtml}
+    <div class="grid2">
+      <div class="panel">
+        <h3>Item Details</h3>
+        ${detail("SO#", item.SONumber)}
+        ${detail("Client", p.ClientName)}
+        ${detail("Item", item.ItemDescription)}
+        ${detail("Quantity", `${item.Quantity || ""} ${item.Unit || ""}`)}
+        ${detail("Current Process", item.ItemStatus)}
+        ${detail("Team", teamName(item.AssignedTeamID))}
+        ${detail("Personnel Assigned", item.AssignedPersonnel)}
+        ${detail("Delivery Status", item.DeliveryStatus)}
+        ${detail("Due Date", niceDate(item.ItemDueDate))}
+      </div>
+      <div class="panel">
+        <h3>Production Logs</h3>
+        ${logsHtml}
+      </div>
+    </div>
+    ${materialsPanelHtml}
+  `;
   const moveBtn = $("btnMoveItemFromDetails");
   if(moveBtn) moveBtn.onclick = ()=>openMoveToSelectorModal(item.ItemID);
   document.querySelectorAll("[data-edit-log]").forEach(btn=>btn.onclick=()=>openEditLogModal(btn.dataset.editLog));
   openModal("itemDetailModal");
+  loadItemMaterialsPanel(item.ItemID);
 }
 
 function openEditLogModal(logId){
