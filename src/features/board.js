@@ -318,7 +318,7 @@ function renderItemMaterialsRows(materials, itemId){
       <button class="secondary" type="button" onclick="addItemMaterialRow()">+ Add Material</button>
       <button class="primary" type="button" id="btnSaveItemMaterials" onclick="saveItemMaterials('${escapeAttr(itemId)}')">Save Materials</button>
     </div>`:'<div class="hint">Officer/Admin access is required to edit material requirements.</div>'}
-    <div id="itemMaterialsMessage" class="small" style="margin-top:8px"></div>`;
+    <div id="itemMaterialsMessage" class="small" role="status" aria-live="polite" style="margin-top:8px;min-height:20px"></div>`;
 }
 
 function addItemMaterialRow(){
@@ -354,7 +354,10 @@ async function saveItemMaterials(itemId){
   const button=$("btnSaveItemMaterials");
   const message=$("itemMaterialsMessage");
   if(button){button.disabled=true;button.textContent="Saving...";}
-  if(message) message.textContent="";
+  if(message){
+    message.textContent="Saving material requirements...";
+    message.style.color="var(--muted, #667085)";
+  }
   try{
     await api("saveItemMaterials",{
       pin:accessPin(),
@@ -364,11 +367,31 @@ async function saveItemMaterials(itemId){
     });
     await loadItemMaterialsPanel(itemId);
     const refreshedMessage=$("itemMaterialsMessage");
-    if(refreshedMessage) refreshedMessage.textContent="Materials saved successfully.";
+    if(refreshedMessage){
+      const savedAt=new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});
+      refreshedMessage.textContent="✓ Materials saved successfully • Last saved at "+savedAt;
+      refreshedMessage.style.color="var(--success, #16803c)";
+      refreshedMessage.style.fontWeight="600";
+    }
+    const refreshedButton=$("btnSaveItemMaterials");
+    if(refreshedButton){
+      refreshedButton.disabled=false;
+      refreshedButton.textContent="Saved ✓";
+      setTimeout(()=>{
+        if(refreshedButton.isConnected && refreshedButton.textContent==="Saved ✓"){
+          refreshedButton.textContent="Save Materials";
+        }
+      },2200);
+    }
   }catch(err){
-    if(message) message.textContent="Save failed: "+(err.message||err);
-    else alert(err.message||err);
-    if(button){button.disabled=false;button.textContent="Save Materials";}
+    const errorMessage=$("itemMaterialsMessage") || message;
+    if(errorMessage){
+      errorMessage.textContent="Save failed: "+(err.message||err);
+      errorMessage.style.color="var(--danger, #b42318)";
+      errorMessage.style.fontWeight="600";
+    }else alert(err.message||err);
+    const currentButton=$("btnSaveItemMaterials");
+    if(currentButton){currentButton.disabled=false;currentButton.textContent="Save Materials";}
   }
 }
 
