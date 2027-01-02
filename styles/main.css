@@ -349,3 +349,11 @@ body.actionBusy{cursor:progress}body.actionBusy button{pointer-events:none}
 
 /* Multiple destinations / schedules share the app theme. */
 .itineraryEditor{margin:12px 0}.itineraryRows{display:grid;gap:12px;margin:12px 0}.itineraryRow{padding:12px;border:1px solid var(--beige);border-radius:12px;background:var(--bg);min-width:0}.itineraryRow input,.itineraryRow select,.itineraryRow textarea{width:100%;min-width:0}.itinerarySummary{padding-left:22px;margin:8px 0}.itinerarySummary li{padding:8px 0;overflow-wrap:anywhere}.itinerarySummary li div{font-size:.9em;color:var(--muted)}
+
+
+/* v3.1.12 — compact Materials overview summary metrics */
+.materialsSummaryGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px;}
+.materialsSummaryGrid>.panel{min-width:0;padding:12px 14px;}
+.materialsSummaryGrid .metric{font-size:24px;font-weight:850;line-height:1.2;margin-top:3px;font-variant-numeric:tabular-nums;}
+@media(max-width:900px){.materialsSummaryGrid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(max-width:520px){.materialsSummaryGrid{grid-template-columns:1fr;gap:8px;}}
