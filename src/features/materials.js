@@ -17,7 +17,9 @@ function materialsFilteredGroups(){
         ...(item.Materials||[]).flatMap(m=>[m.MaterialName,m.Specification,m.Status])].join(" ").toLowerCase();
       return (!q||text.includes(q))&&(!readiness||item.Readiness===readiness);
     });
-    return {...group,Items:items};
+    const readyItemCount=items.filter(item=>item.Readiness==="Ready").length;
+    const shortageLineCount=items.reduce((total,item)=>total+Number(item.TotalShortageLines||0),0);
+    return {...group,Items:items,ReadyItemCount:readyItemCount,ShortageLineCount:shortageLineCount};
   }).filter(group=>group.Items.length);
 }
 function renderMaterials(){
