@@ -32,7 +32,7 @@ function renderMaterials(){
       <div><h1>Materials Overview</h1><div class="hint">Consolidated requirements and receiving status, grouped by Sales Order and production item. Read-only view; edit requirements from the item details.</div></div>
       <button id="btnRefreshMaterials" ${state.materialsLoading?"disabled":""}>↻ Refresh</button>
     </div>
-    <div class="grid cards4" style="margin-bottom:14px">
+    <div class="materialsSummaryGrid" style="margin-bottom:14px">
       <div class="panel"><div class="small">Active SOs</div><div class="metric">${Number(summary.soCount||0)}</div></div>
       <div class="panel"><div class="small">Active items</div><div class="metric">${Number(summary.itemCount||0)}</div></div>
       <div class="panel"><div class="small">Materials-ready items</div><div class="metric">${Number(summary.readyItemCount||0)}</div></div>
