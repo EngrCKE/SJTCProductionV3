@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>SJTC Production Department Dashboard v3.1.10</title>
-  <link rel="stylesheet" href="styles/main.css?v=3.1.10" />
+  <title>SJTC Production Department Dashboard v3.1.11</title>
+  <link rel="stylesheet" href="styles/main.css?v=3.1.11" />
 </head>
 <body>
 <div class="appShell">
@@ -20,6 +20,7 @@
       <button class="navBtn active" data-page="overview"><span class="navIcon">⌂</span><span class="navText">Overview</span></button>
       <button class="navBtn" data-page="projects"><span class="navIcon">▦</span><span class="navText">Projects</span></button>
       <button class="navBtn" data-page="board"><span class="navIcon">⇄</span><span class="navText">Production Board</span></button>
+      <button class="navBtn" data-page="materials"><span class="navIcon">▤</span><span class="navText">Materials</span></button>
       <button class="navBtn" data-page="project-status"><span class="navIcon">◎</span><span class="navText">Project Status</span></button>
       <button class="navBtn" data-page="analytics"><span class="navIcon">◫</span><span class="navText">Production Analytics</span></button>
       <button class="navBtn" data-page="production-logs"><span class="navIcon">≡</span><span class="navText">Production Logs</span></button>
@@ -39,7 +40,7 @@
       <div class="headerTop">
         <div>
           <div class="title">SJTC Production Department Dashboard</div>
-          <div class="subtitle">Production • Projects • Logistics <span class="versionChip">v3.1.10</span></div>
+          <div class="subtitle">Production • Projects • Logistics <span class="versionChip">v3.1.11</span></div>
         </div>
         <div class="spacer"></div>
         <button id="btnRefresh">Refresh</button>
@@ -53,6 +54,7 @@
       <section id="page-project-status" class="page"></section>
       <section id="page-analytics" class="page"></section>
       <section id="page-board" class="page"></section>
+      <section id="page-materials" class="page"></section>
       <section id="page-production-logs" class="page"></section>
       <section id="page-logistics" class="page"></section>
       <section id="page-history" class="page"></section>
@@ -182,18 +184,19 @@
     <div class="loadingText">Loading...</div>
   </div>
 </div>
-<script src="src/core/config.js?v=3.1.10"></script>
-<script src="src/core/api.js?v=3.1.10"></script>
-<script src="src/core/runtime.js?v=3.1.10"></script>
-<script src="src/features/overview.js?v=3.1.10"></script>
-<script src="src/features/projects.js?v=3.1.10"></script>
-<script src="src/features/board.js?v=3.1.10"></script>
-<script src="src/features/production_logs.js?v=3.1.10"></script>
-<script src="src/features/logistics_itinerary.js?v=3.1.10"></script>
-<script src="src/features/logistics.js?v=3.1.10"></script>
-<script src="src/features/history.js?v=3.1.10"></script>
-<script src="src/features/settings.js?v=3.1.10"></script>
-<script src="src/features/insights.js?v=3.1.10"></script>
-<script src="src/main.js?v=3.1.10"></script>
+<script src="src/core/config.js?v=3.1.11"></script>
+<script src="src/core/api.js?v=3.1.11"></script>
+<script src="src/core/runtime.js?v=3.1.11"></script>
+<script src="src/features/overview.js?v=3.1.11"></script>
+<script src="src/features/projects.js?v=3.1.11"></script>
+<script src="src/features/board.js?v=3.1.11"></script>
+<script src="src/features/materials.js?v=3.1.11"></script>
+<script src="src/features/production_logs.js?v=3.1.11"></script>
+<script src="src/features/logistics_itinerary.js?v=3.1.11"></script>
+<script src="src/features/logistics.js?v=3.1.11"></script>
+<script src="src/features/history.js?v=3.1.11"></script>
+<script src="src/features/settings.js?v=3.1.11"></script>
+<script src="src/features/insights.js?v=3.1.11"></script>
+<script src="src/main.js?v=3.1.11"></script>
 </body>
 </html>

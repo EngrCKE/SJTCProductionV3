@@ -11,7 +11,7 @@ async function restoreSavedAccess(){
   }
 }
 function bindGlobal(){
-  document.querySelectorAll(".navBtn").forEach(t=>t.onclick=async()=>{ state.page=t.dataset.page; render(); if(state.page==="production-logs"&&!state.productionLogsLoaded){ try{ await ensureProductionLogs(); }catch(err){ console.error(err); alert(err.message||err); } } if(state.page==="history"&&!state.historyLoaded){ try{ await ensureHistoryIndex(); }catch(err){ console.error(err); alert(err.message||err); } } });
+  document.querySelectorAll(".navBtn").forEach(t=>t.onclick=async()=>{ state.page=t.dataset.page; render(); if(state.page==="materials"){ try{ await loadMaterialsOverview(); }catch(err){ console.error(err); } } if(state.page==="production-logs"&&!state.productionLogsLoaded){ try{ await ensureProductionLogs(); }catch(err){ console.error(err); alert(err.message||err); } } if(state.page==="history"&&!state.historyLoaded){ try{ await ensureHistoryIndex(); }catch(err){ console.error(err); alert(err.message||err); } } });
   $("btnSidebarToggle").onclick=()=>{ state.sidebarCollapsed=!state.sidebarCollapsed; localStorage.setItem("sjtc_sidebar_collapsed", state.sidebarCollapsed?"Y":"N"); syncShell(); };
   $("btnAdmin").onclick=()=>openModal("adminModal");
   $("btnAdminLogin").onclick=(e)=>runAction(e,"Unlocking access...", async()=>{ const pin=$("adminPinInput").value.trim(); const res=await api("validateAccess",{pin}); if(!res.valid) return alert("Invalid PIN"); localStorage.setItem(ADMIN_PIN_KEY,pin); closeModal("adminModal"); setAccess(res.role || "staff"); await load({silent:true}); });

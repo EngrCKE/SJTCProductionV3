@@ -291,6 +291,7 @@ function renderCurrentPage(){
     case "analytics": return renderAnalytics();
     case "projects": return renderProjects();
     case "board": return renderBoard();
+    case "materials": return renderMaterials();
     case "production-logs": return renderProductionLogs();
     case "logistics": return renderLogistics();
     case "history": return renderHistory();
